@@ -26,6 +26,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .pals{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}
 .pals button{aspect-ratio:1;border-radius:50%;background:#fff;padding:12%;overflow:hidden;border:4px solid var(--sun)}
 .pals img{width:100%;height:100%;object-fit:contain}
+.nm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:20px}.nm input{flex:1 1 180px;font:700 18px Nunito,sans-serif;min-height:48px;padding:0 14px;border-radius:16px;border:3px solid var(--soft);background:var(--bg);color:inherit}.nm input:focus-visible{outline:3px solid var(--sun)}
 .units{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px;align-items:center}
 .units button{background:var(--soft);padding:0 15px;min-height:44px;font-size:16px}
 .units button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -38,6 +39,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 </style>
 <div class="hero"><div class="w"><p style="margin:-14px 0 4px"><a href="../" style="color:#fff;display:inline-block;padding:10px 0">Về Finn Xoài Family</a></p><h1>Quiz tiếng Anh lớp 1</h1><p>Máy đọc câu hỏi, con nghe rồi bấm hoặc nói to câu trả lời. Chạm vào bạn nhỏ để thử loa.</p><div class="pals" id="pals"></div></div></div>
 <div class="w">
+<div class="nm"><label for="ten">Tên của con</label><input id="ten" maxlength="30" autocomplete="off" placeholder="Gõ tên vào đây"></div>
 <div class="units" id="units"></div>
 <p style="font-size:15px;color:var(--mute)">Chọn bài ở trên áp dụng cho hai bộ đầu tiên.</p>
 <div id="sets"></div></div>
@@ -100,7 +102,7 @@ const V=[[1,'ball','This is a ball.'],[1,'bike','This is a bike.'],[1,'book','Th
 const CLASH=[['head','hair','girl'],['desk','book','pen','pencil'],['can','fish'],['garden','gate']];
 const clash=(a,b)=>CLASH.some(g=>g.includes(a)&&g.includes(b));
 /* [unit, câu hỏi, tranh, đáp án đúng, sai, sai] */
-const A=[[1,"Hi, I'm Bill.",'head',"Hi, I'm Nam.","It's red.","I like milk."],[1,"What's this?",'ball',"It's a ball.","It's a bike.","I like chips."],[1,"Is it a book?",'book',"Yes, it is.","It's red.","Bye, Bill."],
+const A=[[1,"Hi, I'm Bill.",'head',"Hi, I'm ¤.","It's red.","I like milk."],[1,"What's this?",'ball',"It's a ball.","It's a bike.","I like chips."],[1,"Is it a book?",'book',"Yes, it is.","It's red.","Bye, Bill."],
 [2,"What do you have?",'cat',"I have a cat.","I have a car.","It's red."],[2,"What do you have?",'cup',"I have a cup.","I have a cake.","Yes, it is."],[2,"What's this?",'car',"It's a car.","It's a cat.","I like fish."],
 [3,"What's this?",'apple',"It's an apple.","It's a hat.","It's a can."],[3,"Is it a bag?",'bluebag',"Yes, it is.","I have a cup.","There's a goat."],[3,"What's this?",'hat',"It's a hat.","It's a bag.","It's red."],
 [4,"What's this?",'duck',"It's a duck.","It's a dog.","It's a door."],[4,"What do you have?",'dog',"I have a dog.","I have a duck.","I like milk."],[4,"What's this?",'door',"It's a door.","It's a desk.","Yes, it is."],
@@ -112,7 +114,7 @@ const DO=[["Touch your head.",'touchhead','Chạm vào đầu của con'],["Touc
 const ASK=[["What's your name?","I'm Bill.",'head','Bạn tên là gì?'],["What do you like?","I like chicken.",'chicken','Bạn thích gì?'],["What do you have?","I have a cat.",'cat','Bạn có gì?'],["What's this?","It's a duck.",'duck','Đây là cái gì?'],["What colour is it?","It's red.",'redpen','Nó màu gì?'],["Is it a bag?","Yes, it is.",'bluebag','Đây có phải cái cặp không?'],["What can you see in the garden?","There's a goat.",'goat','Bạn thấy gì trong vườn?'],["What's this?","It's an apple.",'apple','Đây là cái gì?']];
 const words=(...w)=>({k:'words',say:'Say these words.',w});
 const T=(say,pic,model,vi)=>({k:'talk',say,pic,model,vi});
-const INT=[T("Hi. What's your name?",'head',"My name's Bill.",'Con thay Bill bằng tên của con nhé.'),
+const INT=[T("Hi. What's your name?",'head',"My name's §.",'¶'),
 words('hair','hand','head','horse'),words('bike','book','ball','Bill'),words('apple','bag','can','hat'),words('goat','girl','gate','garden'),words('duck','door','desk','dog'),
 {k:'do',say:'Touch your hair.',pic:'hair',vi:'Chạm vào tóc của con'},{k:'do',say:'Touch your head.',pic:'touchhead',vi:'Chạm vào đầu của con'},{k:'do',say:'Touch your hand.',pic:'hand',vi:'Chạm vào bàn tay của con'},
 T("What do you like?",'chips',"I like chips.",'Con nói món con thích thật cũng được.'),T("What do you have?",'bike',"I have a bike.",'Con nói đồ vật con có thật cũng được.')];
@@ -121,6 +123,13 @@ T("What's this?",'can',"It's a can."),T("What do you have?",'dog',"I have a dog.
 T("What's this?",'hat',"It's a hat."),T("What can you see in the garden?",'goat',"There's a goat."),T("What colour is it?",'reddesk',"It's red."),
 {k:'do',say:'Show me your head. Touch your head.',pic:'touchhead',vi:'Chạm vào đầu của con'},T("What's this?",'apple',"It's an apple."),T("What colour is it?",'redpen',"It's red.")];
 
+/* ---- Tên của con: chỉ lưu trên máy này ---- */
+const MAC_DINH='';
+let ten=MAC_DINH;try{ten=localStorage.getItem('qa1-ten')??MAC_DINH}catch{}
+const sach=t=>t.replace(/[^\p{L}\p{M} ]/gu,'').replace(/\s+/g,' ').trim();
+const gan=l=>JSON.parse(JSON.stringify(l).replaceAll('§',sach(ten)||'Bill').replaceAll('¤',sach(ten)||'Nam').replaceAll('¶',sach(ten)?'':'Con thay Bill bằng tên của con nhé.'));
+$('ten').value=ten;
+$('ten').oninput=e=>{ten=e.target.value;try{localStorage.setItem('qa1-ten',ten)}catch{}};
 let units=[1,2,3,4,5,6,7,8];
 const inU=x=>units.includes(x[0]);
 const SETS=[
@@ -147,6 +156,7 @@ function bySynth(text,rate,me){
 }
 function say(text,rate=.85,voice='airy'){
   const me=++tok;try{synth?.cancel()}catch{}
+  text=text.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/Đ/g,'D'); // giọng Anh đọc tên không dấu
   if(tts)tts.speak(text,{language:'en',rate:Math.max(.7,rate),voice}).catch(e=>{if(me===tok&&!/stop|replac|abort|cancel|interrupt/i.test(e?.code||''))bySynth(text,rate,me)});
   else bySynth(text,rate,me);
 }
@@ -172,7 +182,7 @@ $('back').onclick=home;
 
 /* ---- Chơi ---- */
 let S=null;
-function start(i,list){S={i,list:list||SETS[i].make(),n:0,bad:[],again:!!list};$('home').hidden=true;$('play').hidden=false;show()}
+function start(i,list){S={i,list:list||gan(SETS[i].make()),n:0,bad:[],again:!!list};$('home').hidden=true;$('play').hidden=false;show()}
 const esc=s=>s.replace(/"/g,'&quot;');
 const loa=(label='Nghe')=>`<div class="say"><button data-a="say">${SPK}${label}</button><button class="slow" data-a="slow">Đọc chậm</button></div>`;
 const hid=t=>`<p class="en hide" data-t="${esc(t)}"></p>`;
